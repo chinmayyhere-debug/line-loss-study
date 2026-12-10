@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can we make it</title>
+<meta name="claude:search" content="An order promise agent demo for a sample juice bottling plant. You type a sales request in plain words, watch the agent check the weekly schedule, line capacity and materials, test every slot in the run order, and return a yes, a conditional yes or a partial offer that a planner approves before replying. Shows the line's week as a colour coded schedule chart, like a capable to promise or available to promise planning tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a planning tool a plant manager would trust, with a little delight in watching it think
+   IDEA the production planner's whiteboard: the line's week as coloured runs, a new order slotted in
+   PICTURE the live week schedule, Mon to Fri, with the new order outlined and changeovers hatched
+   COLOUR classic white always: ink text and buttons, juice colours for products, green, amber and red verdicts
+   TYPE Archivo 800 titles + Archivo text
+   LAYOUT request on the left and agent answer on the right, week chart full width beneath; stacks on phones */
+:root{color-scheme:light;--bg:#ffffff;--ink:#141a22;--mut:#5a6470;--tint:#f5f6f8;--line:#dde1e6;--org:#d9530b;--yes:#1f7a3a;--amb:#b06a0a;--no:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}h3{font-size:20px;margin-bottom:8px}
+p{margin:0 0 10px;max-width:68ch}
+.mut{color:var(--mut)}.note{font-size:14px;color:var(--mut)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input,select{font:600 16px Archivo,sans-serif;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--ink)}
+.pri{background:#141a22;border-color:#141a22;color:#ffffff}.pri:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+input,select{min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;margin-bottom:22px}
+.hd p{font-size:18px;margin:10px 0 0}
+.app{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px}
+.pane{border:2px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.ask{display:flex;gap:8px;flex-wrap:wrap}.ask input{flex:1 1 220px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chips button{min-height:36px;font-size:14px;font-weight:600;padding:0 10px;background:var(--tint);border-color:transparent}
+.uf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.uf label{font-size:13px;color:var(--mut);display:grid;gap:3px}
+.tr{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.tr li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:8px;font-size:15px;line-height:1.4;animation:in .3s ease-out both}
+.tr li i{font-style:normal;width:1.6em;height:1.6em;border-radius:50%;background:var(--org);color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:800}
+.tr code{font:600 13px ui-monospace,Menlo,monospace;background:var(--tint);padding:1px 6px;border-radius:4px}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.ans{margin-top:14px;color:#141a22;border-radius:10px;padding:14px 16px;border:2px solid var(--line)}
+.ans .v{font-size:clamp(26px,3.4vw,34px);font-weight:800;line-height:1.1}
+.ans.yes{border-color:var(--yes);background:#f1f8f3}.ans.yes .v{color:var(--yes)}
+.ans.con{border-color:var(--amb);background:#fdf6ea}.ans.con .v{color:var(--amb)}
+.ans.no{border-color:var(--no);background:#fcefed}.ans.no .v{color:var(--no)}
+.ans ul{margin:8px 0 10px;padding-left:20px}.ans li{margin:3px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.rep{margin-top:12px;background:var(--tint);border-radius:8px;padding:12px;font-size:15px;white-space:pre-wrap}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.uf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="band" style="padding-bottom:12px">
+ <div class="in">
+  <div class="hd">
+   <div>
+    <h1>Can we make it?</h1>
+    <p>An AI agent that checks the plant before sales says yes to a customer.</p>
+   </div>
+   <p class="note" style="max-width:34ch;margin:0">Sample juice plant, Line 2. Planning from Monday 6 am. All customers, orders and stock are made up.</p>
+  </div>
+  <div class="app">
+   <div class="pane">
+    <h3>Sales asks</h3>
+    <form class="ask" id="f"><input id="q" aria-label="Sales request" value="Can we do 50,000 mango 1 L by Friday?"><button class="pri" type="submit">Ask the agent</button></form>
+    <div class="chips" id="chips"></div>
+    <div class="uf">
+     <label>Bottles<input id="fq" type="number" min="1000" step="1000" inputmode="numeric"></label>
+     <label>Flavour<select id="ff"><option>Lemonade</option><option>Apple</option><option>Orange</option><option>Mango</option></select></label>
+     <label>Size<select id="fs"><option value="500">500 mL</option><option value="1000">1 L</option></select></label>
+     <label>Due by end of<select id="fd"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option></select></label>
+    </div>
+    <p class="note" style="margin-top:10px">The agent reads the sentence into these fields. Fix any field and ask again.</p>
+   </div>
+   <div class="pane" aria-live="polite">
+    <h3>Agent working</h3>
+    <ol class="tr" id="tr"></ol>
+    <div id="ans"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.wk{display:grid;gap:6px}
+.dr{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;align-items:center}
+.dr b{font-size:14px}
+.tl{position:relative;height:40px;background:var(--tint);border-radius:6px;overflow:hidden}
+.sg{position:absolute;top:3px;bottom:3px;border-radius:4px;font-size:12px;font-weight:700;color:#1a1208;padding:0 5px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.sg.co{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px);border:1px solid var(--line)}
+.sg.nw{box-shadow:inset 0 0 0 3px var(--ink)}
+.hrs{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;font-size:13px;color:var(--mut)}
+.hrs div{display:flex;justify-content:space-between}
+.lg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:16px;height:16px;border-radius:3px;display:inline-block}
+@media(max-width:520px){.hrs div span:nth-child(even){visibility:hidden}.sg{font-size:11px;padding:0 3px}}
+</style>
+<section class="band" style="padding-top:8px">
+ <div class="in">
+  <h2 id="wkh">Line 2 this week</h2>
+  <div class="hrs"><span></span><div><span>6 am</span><span>12 pm</span><span>6 pm</span><span>12 am</span><span>6 am</span></div></div>
+  <div class="wk" id="wk"></div>
+  <div class="lg" id="lg"></div>
+ </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.how b{display:block;font-size:19px;font-weight:800;margin-bottom:4px}
+.how p{font-size:15px}
+footer{border-top:3px solid var(--ink)}
+@media(max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--tint)">
+ <div class="in">
+  <h2>Why this matters</h2>
+  <div class="how">
+   <div><b>The problem</b><p>Sales promises dates without checking the plant. The plant finds out later that the line is booked or caps are short, and pays for it in overtime, rushed changeovers and late deliveries to other customers.</p></div>
+   <div><b>What the agent does</b><p>It reads the request, checks the schedule, line speed and materials, tests every slot in the run order, and checks that no other customer goes late. Then it gives a clear yes, a yes with conditions, or the most it can promise.</p></div>
+   <div><b>Who stays in charge</b><p>Nothing goes to the customer until a planner approves it. The agent does the checking in seconds; the people own the promise. For a client I'd connect it to their real schedule and stock data, and measure on time delivery before and after.</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">How this demo works: the planning logic is real and runs in your browser on sample data (line speeds of 18,000 bottles an hour on 500 mL and 10,000 on 1 L, changeovers of 0.5 to 2.5 hours, a 2 day supplier lead time). In a live version, a language model would handle the free text and the reply, and call these same checks as tools.</p>
+ </div>
+</section>
+<footer class="band"><div class="in"><p style="margin:0"><b>Chinmay Parmar</b> <span class="mut">I built this for my Operations Consultant application at Isaac Operations, to show how I'd combine data, AI and plant thinking to improve on time delivery.</span></p></div></footer>
+
+<script>
+{
+const SP={500:18000,1000:10000},RANK={Lemonade:0,Apple:1,Orange:2,Mango:3},COL={Lemonade:"#f6dc5c",Apple:"#9fcf5a",Orange:"#f4a03f",Mango:"#e2572b"},TXT={Lemonade:"#141a22",Apple:"#141a22",Orange:"#141a22",Mango:"#fff"};
+const DAYS=["Mon","Tue","Wed","Thu","Fri"],FULL=["Monday","Tuesday","Wednesday","Thursday","Friday"],H=120,LEAD=48;
+const BASE=[
+ {c:"Maple Lane Grocers",f:"Orange",s:500,q:360000,d:1},
+ {c:"Harbour Cafes",f:"Apple",s:500,q:180000,d:1},
+ {c:"Northway Markets",f:"Orange",s:1000,q:200000,d:2},
+ {c:"Pinecrest Foods",f:"Lemonade",s:500,q:270000,d:3},
+ {c:"Brightside Schools",f:"Apple",s:1000,q:150000,d:4},
+ {c:"Corner Stop",f:"Orange",s:500,q:216000,d:4}];
+const CAPS={500:1200000,1000:380000},LAB={Lemonade:400000,Apple:400000,Orange:900000,Mango:30000};
+const used=(k,v)=>BASE.filter(o=>o[k]===v).reduce((s,o)=>s+o.q,0);
+const hrs=o=>o.q/SP[o.s],sz=s=>s==1000?"1 L":"500 mL",nm=o=>`${o.f} ${sz(o.s)}`;
+const CO=(a,b)=>{if(a.f===b.f&&a.s===b.s)return 0;let h=0;if(a.f!==b.f)h+=RANK[b.f]>RANK[a.f]?.5:1.5;if(a.s!==b.s)h+=1;return h};
+const fmtN=n=>Math.round(n).toLocaleString("en-CA");
+const fmtH=h=>{h=Math.round(h*4)/4;const d=Math.min(4,Math.floor(h/24));let c=(h-d*24+6)%24;const dd=Math.floor((h+6)/24)>d?d+1:d;const hh=Math.floor(c),mm=Math.round((c-hh)*60);const ap=hh<12?"am":"pm";const h12=hh%12||12;return `${DAYS[Math.min(dd,4)]||"Sat"} ${h12}${mm?":"+String(mm).padStart(2,"0"):""} ${ap}`};
+const sim=seq=>{let t=0,co=0,prev=null;const out=[];let ok=true;for(const o of seq){const c=prev?CO(prev,o):0;if(c){out.push({k:"co",st:t,en:t+c});t+=c;co+=c}const st=Math.max(t,o.e||0);const en=st+hrs(o);out.push({k:"run",o,st,en});t=en;if(en>(o.d+1)*24+1e-9)ok=false;prev=o}return{out,co,end:t,ok}};
+const baseSim=sim(BASE);
+const mat=(o)=>{const capF=CAPS[o.s]-used("s",o.s),labF=LAB[o.f]-used("f",o.f);return{capF,labF,capS:Math.max(0,o.q-capF),labS:Math.max(0,o.q-labF)}};
+const mk=(q,f,s,d)=>{const o={c:"New order",f,s,q,d,n:1};const m=mat(o);o.e=(m.capS||m.labS)?LEAD:0;o.m=m;return o};
+const plan=o=>{let best=null;for(let p=0;p<=BASE.length;p++){const seq=BASE.slice();seq.splice(p,0,o);const r=sim(seq);if(r.ok&&(!best||r.end<best.end-1e-9||(Math.abs(r.end-best.end)<1e-9&&r.co<best.co)))best={...r,p,seq}}return best};
+const $=id=>document.getElementById(id);
+const PRE=["Can we do 50,000 mango 1 L by Friday?","Rush: 120k orange 500 mL by Wednesday","300,000 apple 1 L by Thursday","Need 60,000 lemonade 500 mL tomorrow"];
+$("chips").innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}">${p}</button>`).join("");
+const parse=t=>{const s=t.toLowerCase();let size=/\b1\s*l\b|\b1\s*lit|\b1000\s*ml/.test(s)?1000:/500/.test(s)?500:null;const rest=s.replace(/\b(500\s*ml|1000\s*ml|1\s*l(it(re|er)s?)?)\b/g," ");const m=rest.match(/(\d+(?:[.,]\d+)*)\s*(k|thousand|m|million)?\b/);let q=null;if(m){q=parseFloat(m[1].replace(/,/g,""));const u=(m[2]||"");if(/^k|thousand/.test(u))q*=1000;else if(/^m/.test(u))q*=1e6}
+ const f=/lemon/.test(s)?"Lemonade":/apple/.test(s)?"Apple":/orange/.test(s)?"Orange":/mango/.test(s)?"Mango":null;
+ let d=null;const dm=s.match(/\b(mon|tue|wed|thu|fri)/);if(dm)d=["mon","tue","wed","thu","fri"].indexOf(dm[1]);else if(/tomorrow/.test(s))d=1;else if(/today/.test(s))d=0;else if(/end of (the )?week|this week/.test(s))d=4;
+ return{q,f,size,d}};
+let timers=[];
+const run=(anim)=>{timers.forEach(clearTimeout);timers=[];
+ const q=Math.max(1000,Math.round((+$("fq").value||0)/1000)*1000),f=$("ff").value,s=+$("fs").value,d=+$("fd").value;
+ const o=mk(q,f,s,d),pl=plan(o);
+ const runH=BASE.reduce((a,b)=>a+hrs(b),0),free=H-runH-baseSim.co;
+ let res=pl,partial=0;
+ if(!pl){let lo=0,hi=q;while(hi-lo>1000){const mid=Math.floor((lo+hi)/2000)*1000;if(mid<=lo)break;if(plan(mk(mid,f,s,d)))lo=mid;else hi=mid}partial=lo;res=partial?plan(mk(partial,f,s,d)):null}
+ const use=res?res.seq.find(x=>x.n):o,m=use.m;
+ const steps=[];
+ steps.push(["read_request",`Understood: <b>${fmtN(q)} ${nm(o)}</b>, due by end of ${FULL[d]}.`]);
+ steps.push(["read_schedule",`Line 2 has ${BASE.length} orders booked: ${runH.toFixed(1)} h of running and ${baseSim.co.toFixed(1)} h of changeovers. About ${free.toFixed(1)} h free this week.`]);
+ steps.push(["check_capacity",`${nm(o)} runs at ${fmtN(SP[s])} bottles an hour, so this needs ${hrs(o).toFixed(1)} h of line time.`]);
+ const mq=partial||q,cs=Math.max(0,mq-m.capF),ls=Math.max(0,mq-m.labF);
+ steps.push(["check_materials",(cs||ls)?`Short ${cs?fmtN(cs)+" "+sz(s)+" caps":""}${cs&&ls?" and ":""}${ls?fmtN(ls)+" "+f+" labels":""}. Supplier lead time is 2 days, so the earliest start is Wed 6 am.`:`Caps and labels are in stock. Free: ${fmtN(m.capF)} ${sz(s)} caps, ${fmtN(m.labF)} ${f} labels.`]);
+ let imp=null;
+ if(res){const prevN=res.p?res.seq[res.p-1]:null,nextN=res.seq[res.p+1];steps.push(["plan_sequence",`Tested all ${BASE.length+1} slots in the run order. Best fit: ${prevN?"after "+nm(prevN):"first"}${nextN?", before "+nm(nextN):", at the end"}. Changeovers change by ${(res.co-baseSim.co>=0?"+":"")}${(res.co-baseSim.co).toFixed(1)} h.`]);
+  const runs=res.out.filter(x=>x.k==="run"&&!x.o.n);let worst=null;runs.forEach(r=>{const b=baseSim.out.find(x=>x.k==="run"&&x.o===r.o);const dl=r.en-b.en;if(!worst||dl>worst.dl)worst={o:r.o,dl,buf:(r.o.d+1)*24-r.en}});imp=worst;
+  steps.push(["check_impact",worst&&worst.dl>0.01?`${worst.o.c} (${nm(worst.o)}) moves ${worst.dl.toFixed(1)} h later and still finishes ${worst.buf.toFixed(1)} h before its deadline. Every other customer stays on time.`:`No existing order moves later. Every customer stays on time.`])}
+ else steps.push(["plan_sequence",`Tested all ${BASE.length+1} slots. None fits without making another customer late.`]);
+ let cls,v,pts=[],rep;
+ const nr=res?res.out.find(x=>x.k==="run"&&x.o.n):null;
+ if(res&&!partial){const cond=cs||ls;cls=cond?"con":"yes";v=cond?"Yes, if we order materials today":"Yes, we can make it";
+  pts.push(`Run it ${fmtH(nr.st)} to ${fmtH(nr.en)}, ready ${((d+1)*24-nr.en).toFixed(1)} h before the deadline.`);
+  if(cond)pts.push(`Order ${cs?fmtN(cs)+" "+sz(s)+" caps":""}${cs&&ls?" and ":""}${ls?fmtN(ls)+" "+f+" labels":""} today.`);
+  if(imp&&imp.dl>0.01)pts.push(`${imp.o.c} shifts ${imp.dl.toFixed(1)} h later, still on time.`);
+  rep=`Hi, good news. We can deliver ${fmtN(q)} ${nm(o)} by end of ${FULL[d]}. We've scheduled it for ${fmtH(nr.st)}${cond?", pending a materials order we're placing today":""}. I'll confirm once it's packed.`}
+ else if(partial){cls="con";v=`Partly: ${fmtN(partial)} by ${FULL[d]}`;
+  pts.push(`${fmtN(partial)} bottles run ${fmtH(nr.st)} to ${fmtH(nr.en)}.`);pts.push(`The other ${fmtN(q-partial)} can run first thing next Monday.`);
+  if(cs||ls)pts.push(`Order ${cs?fmtN(cs)+" "+sz(s)+" caps":""}${cs&&ls?" and ":""}${ls?fmtN(ls)+" "+f+" labels":""} today.`);
+  rep=`Hi, we can't fit all ${fmtN(q)} ${nm(o)} by ${FULL[d]} without delaying other customers. We can deliver ${fmtN(partial)} by end of ${FULL[d]} and the remaining ${fmtN(q-partial)} early next week. Would that work?`}
+ else{cls="no";v="No, not by "+FULL[d];pts.push(`The line can't fit even 1,000 bottles before ${FULL[d]} without making another customer late${o.e?" or waiting on materials":""}.`);pts.push("Earliest realistic option: next week, or ask whether a later date works.");
+  rep=`Hi, we can't make ${nm(o)} by ${FULL[d]} this week without letting other customers down. Could we look at early next week instead?`}
+ steps.push(["decide",`Answer ready for the planner to review.`]);
+ $("tr").innerHTML="";$("ans").innerHTML="";
+ const show=()=>{$("ans").innerHTML=`<div class="ans ${cls}"><div class="v">${v}</div><ul>${pts.map(p=>`<li>${p}</li>`).join("")}</ul><div class="acts"><button type="button" class="pri" id="ap">Planner: approve and draft reply</button></div><div id="rp"></div></div>`;
+  $("ap").onclick=()=>{$("ap").textContent="Approved by planner";$("ap").disabled=true;$("rp").innerHTML=`<div class="rep" id="rt"></div><div class="acts" style="margin-top:8px"><button type="button" id="cp">Copy reply</button></div>`;$("rt").textContent=rep;$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(rep);$("cp").textContent="Copied"}catch(e){$("cp").textContent="Select the text to copy"}}};
+  week(res||{out:baseSim.out})};
+ const rm=!anim||matchMedia("(prefers-reduced-motion:reduce)").matches;
+ steps.forEach(([t,x],i)=>{const add=()=>{const li=document.createElement("li");li.innerHTML=`<i>${i+1}</i><span><code>${t}</code> ${x}</span>`;$("tr").append(li);if(i===steps.length-1)show()};rm?add():timers.push(setTimeout(add,(i+1)*450))});
+ if(!rm)week({out:baseSim.out});
+};
+const week=r=>{let html="";for(let d=0;d<5;d++){const a=d*24,b=a+24;const segs=r.out.filter(x=>x.en>a&&x.st<b).map(x=>{const s=Math.max(a,x.st),e=Math.min(b,x.en);const l=(s-a)/24*100,w=(e-s)/24*100;if(x.k==="co")return `<div class="sg co" style="left:${l}%;width:${w}%" title="Changeover"></div>`;return `<div class="sg${x.o.n?" nw":""}" style="left:${l}%;width:${w}%;background:${COL[x.o.f]};color:${TXT[x.o.f]}" title="${x.o.c}: ${nm(x.o)}">${x.o.n?"NEW ":""}${nm(x.o)}</div>`}).join("");html+=`<div class="dr"><b>${DAYS[d]}</b><div class="tl">${segs}</div></div>`}$("wk").innerHTML=html};
+$("lg").innerHTML=Object.keys(COL).map(k=>`<span><i style="background:${COL[k]}"></i>${k}</span>`).join("")+`<span><i style="background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px);border:1px solid var(--line)"></i>Changeover</span><span><i style="box-shadow:inset 0 0 0 3px var(--ink);background:var(--tint)"></i>New order</span><span class="mut">Blank: line free</span>`;
+const fill=t=>{const p=parse(t);if(p.q)$("fq").value=Math.round(p.q);if(p.f)$("ff").value=p.f;if(p.size)$("fs").value=p.size;if(p.d!==null)$("fd").value=p.d};
+$("f").addEventListener("submit",e=>{e.preventDefault();fill($("q").value);run(true)});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;$("q").value=PRE[+b.dataset.p];fill($("q").value);run(true)});
+["fq","ff","fs","fd"].forEach(id=>$(id).addEventListener("change",()=>run(true)));
+fill($("q").value);run(false);
+}
+</script>
+</body>
+</html>
