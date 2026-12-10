@@ -94,6 +94,59 @@ input,select{min-height:44px;padding:0 10px;border:2px solid var(--line);border-
 </header>
 
 <style>
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px 40px;align-items:start}
+.flow svg{width:100%;height:auto;display:block}
+#fcap{font-size:clamp(20px,2.4vw,26px);font-weight:800;line-height:1.2;min-height:3.6em;margin:6px 0 14px}
+.fk{display:grid;gap:8px;font-size:14px;color:var(--mut);margin-top:16px}
+.fk span{display:flex;align-items:center;gap:8px}.fk i{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid}
+.nd{transition:opacity .35s}.nd.dim{opacity:.22}.nd.lit rect{stroke-width:2.5}
+.nd rect{stroke-width:1}.nd .h{font:800 14px Archivo,sans-serif}.nd .s{font:600 12px Archivo,sans-serif}
+.cp rect{fill:#EEEDFE;stroke:#534AB7}.cp .h{fill:#3C3489}.cp .s{fill:#534AB7}
+.ct rect{fill:#E1F5EE;stroke:#0F6E56}.ct .h{fill:#085041}.ct .s{fill:#0F6E56}
+.cg rect{fill:#F1EFE8;stroke:#5F5E5A}.cg .h{fill:#2C2C2A}.cg .s{fill:#5F5E5A}
+.ph{fill:none;stroke:#9aa3ad;stroke-width:1.2;transition:stroke .3s}.ph.hot{stroke:#EF9F27;stroke-width:2.2}
+.lp{opacity:0;transition:opacity .3s}.lp.show{opacity:1}
+@media(max-width:820px){.flow{grid-template-columns:minmax(0,1fr)}#fcap{min-height:2.6em}}
+</style>
+<section class="band" style="padding-top:8px">
+ <div class="in flow">
+  <div>
+   <h2>Watch the agent think</h2>
+   <p class="mut">Every time you ask, the chart replays what the agent did for that exact request: what it thought, which tools it called, and when it changed its plan.</p>
+   <div id="fcap" aria-live="polite"></div>
+   <button type="button" id="frp">Replay</button>
+   <div class="fk"><span><i style="background:#EEEDFE;border-color:#534AB7"></i>AI agent: reads, plans, re-plans</span><span><i style="background:#E1F5EE;border-color:#0F6E56"></i>Code tools: exact maths every time</span><span><i style="background:#F1EFE8;border-color:#5F5E5A"></i>People: ask and approve</span><span><i style="background:#fff;border:2px dashed #EF9F27"></i>Re-plan loop</span></div>
+  </div>
+  <svg viewBox="0 0 680 620" role="img" aria-label="Agent flow: sales request, AI agent, four tools, answer, planner approval, reply">
+   <defs><marker id="xar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+   <path class="ph" id="xa1" d="M340 96 L340 134" marker-end="url(#xar)"/>
+   <path class="ph" id="xg0" d="M340 192 L340 222 L107 222 L107 250" marker-end="url(#xar)"/>
+   <path class="ph" id="xg1" d="M340 192 L340 222 L262 222 L262 250" marker-end="url(#xar)"/>
+   <path class="ph" id="xg2" d="M340 192 L340 222 L418 222 L418 250" marker-end="url(#xar)"/>
+   <path class="ph" id="xg3" d="M340 192 L340 222 L573 222 L573 250" marker-end="url(#xar)"/>
+   <path class="ph" id="xb0" d="M107 308 L107 330 L340 330 L340 350" marker-end="url(#xar)"/>
+   <path class="ph" id="xb1" d="M262 308 L262 330 L340 330 L340 350" marker-end="url(#xar)"/>
+   <path class="ph" id="xb2" d="M418 308 L418 330 L340 330 L340 350" marker-end="url(#xar)"/>
+   <path class="ph" id="xb3" d="M573 308 L573 330 L340 330 L340 350" marker-end="url(#xar)"/>
+   <path class="ph" id="xa4" d="M340 408 L340 446" marker-end="url(#xar)"/>
+   <path class="ph" id="xa5" d="M340 504 L340 542" marker-end="url(#xar)"/>
+   <path class="ph hot lp" id="xr1" d="M470 250 L470 194" stroke-dasharray="4 3" marker-end="url(#xar)"/>
+   <path class="ph hot lp" id="xr2" d="M560 250 L560 164 L492 164" stroke-dasharray="4 3" marker-end="url(#xar)"/>
+   <g class="nd cg" id="xreq"><rect x="210" y="40" width="260" height="56" rx="8"/><text class="h" x="340" y="58" text-anchor="middle" dominant-baseline="central">Sales request</text><text class="s" id="xsq" x="340" y="78" text-anchor="middle" dominant-baseline="central"></text></g>
+   <g class="nd cp" id="xag"><rect x="190" y="136" width="300" height="56" rx="8"/><text class="h" x="340" y="154" text-anchor="middle" dominant-baseline="central">AI agent, the brain</text><text class="s" id="xsa" x="340" y="174" text-anchor="middle" dominant-baseline="central"></text></g>
+   <g class="nd ct" id="xt0"><rect x="40" y="252" width="135" height="56" rx="8"/><text class="h" x="107" y="270" text-anchor="middle" dominant-baseline="central">Schedule</text><text class="s" id="xs0" x="107" y="290" text-anchor="middle" dominant-baseline="central"></text></g>
+   <g class="nd ct" id="xt1"><rect x="195" y="252" width="135" height="56" rx="8"/><text class="h" x="262" y="270" text-anchor="middle" dominant-baseline="central">Capacity</text><text class="s" id="xs1" x="262" y="290" text-anchor="middle" dominant-baseline="central"></text></g>
+   <g class="nd ct" id="xt2"><rect x="350" y="252" width="135" height="56" rx="8"/><text class="h" x="418" y="270" text-anchor="middle" dominant-baseline="central">Materials</text><text class="s" id="xs2" x="418" y="290" text-anchor="middle" dominant-baseline="central"></text></g>
+   <g class="nd ct" id="xt3"><rect x="505" y="252" width="135" height="56" rx="8"/><text class="h" x="573" y="270" text-anchor="middle" dominant-baseline="central">Run order</text><text class="s" id="xs3" x="573" y="290" text-anchor="middle" dominant-baseline="central"></text></g>
+   <g class="nd cp" id="xans"><rect x="190" y="352" width="300" height="56" rx="8"/><text class="h" x="340" y="370" text-anchor="middle" dominant-baseline="central">Answer and plan</text><text class="s" id="xsn" x="340" y="390" text-anchor="middle" dominant-baseline="central"></text></g>
+   <g class="nd cg" id="xpl"><rect x="190" y="448" width="300" height="56" rx="8"/><text class="h" x="340" y="466" text-anchor="middle" dominant-baseline="central">Planner approves</text><text class="s" x="340" y="486" text-anchor="middle" dominant-baseline="central">A person signs off</text></g>
+   <g class="nd cg" id="xrep"><rect x="240" y="544" width="200" height="56" rx="8"/><text class="h" x="340" y="562" text-anchor="middle" dominant-baseline="central">Reply to customer</text><text class="s" x="340" y="582" text-anchor="middle" dominant-baseline="central">Only what's deliverable</text></g>
+   <g id="xdots"></g>
+  </svg>
+ </div>
+</section>
+
+<style>
 .wk{display:grid;gap:6px}
 .dr{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;align-items:center}
 .dr b{font-size:14px}
@@ -199,14 +252,46 @@ const run=(anim)=>{timers.forEach(clearTimeout);timers=[];
  else{cls="no";v="No, not by "+FULL[d];pts.push(`The line can't fit even 1,000 bottles before ${FULL[d]} without making another customer late${o.e?" or waiting on materials":""}.`);pts.push("Earliest realistic option: next week, or ask whether a later date works.");
   rep=`Hi, we can't make ${nm(o)} by ${FULL[d]} this week without letting other customers down. Could we look at early next week instead?`}
  steps.push(["decide",`Answer ready for the planner to review.`]);
+ const kf=n=>n>=1000?Math.round(n/1000)+"k":fmtN(n),sh=Math.max(cs,ls);
+ const fd={req:`${fmtN(q)} ${f.toLowerCase()} ${sz(s)} by ${DAYS[d]}?`,think:["Reading the request...",`${f} ${sz(s)}, ${fmtN(q)}, due ${DAYS[d]}`,"Plan: schedule, capacity, stock"],
+  r:[`${free.toFixed(0)} h free`,`Needs ${hrs(o).toFixed(1)} h`,sh?`${kf(sh)} short`:"All in stock",nr?`${fmtH(nr.st)} slot`:"No slot fits"],
+  c:[`Schedule: about ${free.toFixed(0)} hours free this week.`,`Capacity: this order needs ${hrs(o).toFixed(1)} hours of line time.`,sh?`Materials: ${fmtN(sh)} ${cs&&ls?"caps and labels":cs?"caps":"labels"} short.`:"Materials: caps and labels are in stock.",nr?`Run order: a ${fmtH(nr.st)} slot fits${partial?" for part of the order":""}, and every other customer stays on time.`:"Run order: no slot fits without making another customer late."],
+  short:!!sh,replan:sh?"Re-plan: order stock, start Wed":"",replanCap:"Problem found, so the agent changes its plan: order supplies today and only look for slots from Wednesday.",
+  refit:!res||!!partial,refitT:partial?`Re-plan: offer ${kf(partial)} now`:"Re-plan: suggest next week",refitCap:partial?`The full order won't fit, so the agent searches for the most it can promise: ${fmtN(partial)} by ${FULL[d]}.`:"Nothing fits this week, so the agent suggests a later date instead of a flat no.",
+  ans:cls==="yes"?"Yes, we can make it":partial?`Partly: ${kf(partial)} by ${DAYS[d]}`:cls==="no"?`No, not by ${DAYS[d]}`:"Yes, order stock today",ansCap:v+"."};
+ fd.final=`Done in seconds. ${v}. Nothing goes to the customer until a planner approves.`;
  $("tr").innerHTML="";$("ans").innerHTML="";
  const show=()=>{$("ans").innerHTML=`<div class="ans ${cls}"><div class="v">${v}</div><ul>${pts.map(p=>`<li>${p}</li>`).join("")}</ul><div class="acts"><button type="button" class="pri" id="ap">Planner: approve and draft reply</button></div><div id="rp"></div></div>`;
   $("ap").onclick=()=>{$("ap").textContent="Approved by planner";$("ap").disabled=true;$("rp").innerHTML=`<div class="rep" id="rt"></div><div class="acts" style="margin-top:8px"><button type="button" id="cp">Copy reply</button></div>`;$("rt").textContent=rep;$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(rep);$("cp").textContent="Copied"}catch(e){$("cp").textContent="Select the text to copy"}}};
   week(res||{out:baseSim.out})};
  const rm=!anim||matchMedia("(prefers-reduced-motion:reduce)").matches;
+ flow(fd,!rm);
  steps.forEach(([t,x],i)=>{const add=()=>{const li=document.createElement("li");li.innerHTML=`<i>${i+1}</i><span><code>${t}</code> ${x}</span>`;$("tr").append(li);if(i===steps.length-1)show()};rm?add():timers.push(setTimeout(add,(i+1)*450))});
  if(!rm)week({out:baseSim.out});
 };
+
+let ftok=0,lastFD=null;
+const X=id=>document.getElementById("x"+id);
+const FN=["req","ag","t0","t1","t2","t3","ans","pl","rep"],FP=["a1","g0","g1","g2","g3","b0","b1","b2","b3","a4","a5"];
+const fsl=ms=>new Promise(r=>setTimeout(r,ms));
+const fdot=(id,t,ms=600)=>new Promise(res=>{const p=X(id),L=p.getTotalLength();const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r","6");c.setAttribute("fill","#EF9F27");X("dots").appendChild(c);const s0=performance.now();const f=now=>{if(t!==ftok){c.remove();return res()}const k=Math.min(1,(now-s0)/ms);const pt=p.getPointAtLength(L*k);c.setAttribute("cx",pt.x);c.setAttribute("cy",pt.y);if(k<1)requestAnimationFrame(f);else{c.remove();res()}};requestAnimationFrame(f)});
+const fgo=(ids,t)=>{ids.forEach(i=>X(i).classList.add("hot"));return Promise.all(ids.map(i=>fdot(i,t)))};
+const flit=id=>{const e=X(id);e.classList.remove("dim");e.classList.add("lit")};
+const ftx=(id,v)=>{X(id).textContent=v};
+const fcap=v=>{$("fcap").textContent=v};
+const flow=(fd,anim)=>{lastFD=fd;const t=++ftok;X("dots").innerHTML="";FP.forEach(p=>X(p).classList.remove("hot"));X("r1").classList.remove("show");X("r2").classList.remove("show");ftx("sq",fd.req);
+ if(!anim){FN.forEach(n=>{X(n).classList.remove("dim");X(n).classList.add("lit")});ftx("sa",fd.replan||fd.think[2]);[0,1,2,3].forEach(i=>ftx("s"+i,fd.r[i]));ftx("sn",fd.ans);if(fd.short)X("r1").classList.add("show");if(fd.refit)X("r2").classList.add("show");fcap(fd.final);return}
+ FN.forEach(n=>{X(n).classList.remove("lit");X(n).classList.add("dim")});ftx("sa","Waiting for a request");["What's booked","Line speed","Caps and labels","Best slot"].forEach((v,i)=>ftx("s"+i,v));ftx("sn","Adapts if something is short");
+ (async()=>{flit("req");fcap("Sales asks: "+fd.req);await fsl(800);if(t!==ftok)return;await fgo(["a1"],t);flit("ag");
+  for(const th of fd.think){if(t!==ftok)return;ftx("sa",th);fcap("Thinking: "+th);await fsl(850)}
+  for(let i=0;i<3;i++){if(t!==ftok)return;await fgo(["g"+i],t);if(t!==ftok)return;flit("t"+i);ftx("s"+i,fd.r[i]);fcap(fd.c[i]);await fsl(850)}
+  if(fd.short){if(t!==ftok)return;X("r1").classList.add("show");await fdot("r1",t,700);if(t!==ftok)return;ftx("sa",fd.replan);fcap(fd.replanCap);await fsl(1500)}
+  if(t!==ftok)return;await fgo(["g3"],t);if(t!==ftok)return;flit("t3");ftx("s3",fd.r[3]);fcap(fd.c[3]);await fsl(900);
+  if(fd.refit){if(t!==ftok)return;X("r2").classList.add("show");await fdot("r2",t,700);if(t!==ftok)return;ftx("sa",fd.refitT);fcap(fd.refitCap);await fsl(1500)}
+  if(t!==ftok)return;await fgo(["b0","b1","b2","b3"],t);if(t!==ftok)return;flit("ans");ftx("sn",fd.ans);fcap("Answer: "+fd.ansCap);await fsl(1000);
+  if(t!==ftok)return;await fgo(["a4"],t);flit("pl");fcap("A planner reviews it and approves.");await fsl(900);
+  if(t!==ftok)return;await fgo(["a5"],t);flit("rep");fcap(fd.final)})()};
+$("frp").addEventListener("click",()=>{if(lastFD)flow(lastFD,!matchMedia("(prefers-reduced-motion:reduce)").matches)});
 const week=r=>{let html="";for(let d=0;d<5;d++){const a=d*24,b=a+24;const segs=r.out.filter(x=>x.en>a&&x.st<b).map(x=>{const s=Math.max(a,x.st),e=Math.min(b,x.en);const l=(s-a)/24*100,w=(e-s)/24*100;if(x.k==="co")return `<div class="sg co" style="left:${l}%;width:${w}%" title="Changeover"></div>`;return `<div class="sg${x.o.n?" nw":""}" style="left:${l}%;width:${w}%;background:${COL[x.o.f]};color:${TXT[x.o.f]}" title="${x.o.c}: ${nm(x.o)}">${x.o.n?"NEW ":""}${nm(x.o)}</div>`}).join("");html+=`<div class="dr"><b>${DAYS[d]}</b><div class="tl">${segs}</div></div>`}$("wk").innerHTML=html};
 $("lg").innerHTML=Object.keys(COL).map(k=>`<span><i style="background:${COL[k]}"></i>${k}</span>`).join("")+`<span><i style="background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px);border:1px solid var(--line)"></i>Changeover</span><span><i style="box-shadow:inset 0 0 0 3px var(--ink);background:var(--tint)"></i>New order</span><span class="mut">Blank: line free</span>`;
 const fill=t=>{const p=parse(t);if(p.q)$("fq").value=Math.round(p.q);if(p.f)$("ff").value=p.f;if(p.size)$("fs").value=p.size;if(p.d!==null)$("fd").value=p.d};
