@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balance the line</title>
+<meta name="claude:search" content="A short browser game about line balancing on a sandwich assembly line. You move tasks between four workers and pick no cost fixes to hit lunch rush demand without hiring anyone, while the bottleneck station lights up red against a takt time line. Like a lean manufacturing puzzle or an operations training game in deli colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a playful training game with a serious lesson underneath
+   IDEA a deli sandwich line seen from the counter, each worker's load stacked like ingredients
+   PICTURE four stations whose stacked task blocks rise against a dashed takt line; the tallest glows red
+   COLOUR white ground, tomato red for the bottleneck, lettuce green for wins, mustard support, crust brown ink
+   TYPE Fredoka for titles and numbers + Nunito Sans for text
+   LAYOUT title and score across the top, the line full width beneath, fixes and lesson below; same order on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110d);--ink:light-dark(#2a1d14,#f3ebe2);--mut:light-dark(#6b5a4c,#b8a796);--tint:light-dark(#fbf3e6,#221a14);--line:light-dark(#e8dccb,#3a2e24);--red:light-dark(#d93a24,#ff6a52);--grn:light-dark(#2f8a32,#6fcf6a);--mus:light-dark(#f2b417,#f5c23f);--u:6px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+h1,h2,.big{font-family:Fredoka,"Nunito Sans",sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+p{margin:0 0 10px;max-width:66ch}
+.mut{color:var(--mut)}.note{font-size:14px;color:var(--mut)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font:700 15px "Nunito Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+@media(max-width:520px){:root{--u:4.6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 40px;align-items:end}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sc{background:var(--tint);border-radius:12px;padding:10px 12px}
+.sc .big{font-size:clamp(28px,4vw,40px)}
+.sc span{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+#msg{margin-top:18px;padding:12px 16px;border-radius:12px;font-weight:700;background:var(--tint);border-left:6px solid var(--mus)}
+#msg.win{border-left-color:var(--grn);background:color-mix(in srgb,var(--grn) 14%,var(--bg))}
+@media(max-width:760px){.hd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band" style="padding-bottom:8px">
+ <div class="in">
+  <div class="hd">
+   <div>
+    <h1>Balance the line</h1>
+    <p style="margin-top:10px">Lunch rush needs <b>120 sandwiches an hour</b>. You have four people and you can't hire or buy anything. Shift tasks between workers and pick two small fixes until no station sits above the red dashed line.</p>
+   </div>
+   <div class="score" aria-live="polite">
+    <div class="sc"><div class="big num" id="sph"></div><span>sandwiches an hour</span></div>
+    <div class="sc"><div class="big num" id="chg"></div><span>vs the starting line</span></div>
+    <div class="sc"><div class="big num" id="idle"></div><span>of paid time spent waiting</span></div>
+   </div>
+  </div>
+  <div id="msg"></div>
+ </div>
+</header>
+
+<style>
+.wrap{position:relative;padding-top:8px}
+.lane{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,22px);align-items:end;border-bottom:4px solid var(--ink)}
+.st{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:6px;border-radius:12px 12px 0 0;border:2px dashed transparent;transition:background .25s}
+.st.bn{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
+.tk{border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.15;display:flex;justify-content:space-between;align-items:center;gap:6px;overflow:hidden;transition:height .3s}
+.tk small{font-weight:600;opacity:.85;white-space:nowrap}
+.tk.fx{box-shadow:inset 0 0 0 2px var(--grn)}
+.takt{position:absolute;left:0;right:0;border-top:3px dashed var(--red);pointer-events:none;z-index:2}
+.takt span{position:absolute;right:0;bottom:4px;background:var(--bg);color:var(--red);font-size:13px;font-weight:700;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,22px);margin-top:8px;text-align:center}
+.who svg{width:44px;height:44px;display:block;margin:0 auto}
+.who b{display:block;font-family:Fredoka,sans-serif;font-size:18px}
+.who span{font-size:13px;color:var(--mut)}
+.who .bad{color:var(--red);font-weight:700}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.dv{background:var(--tint);border-radius:12px;padding:8px;text-align:center}
+.dv div{font-size:13px;color:var(--mut);margin-bottom:6px}
+.dv .b{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dv button{min-width:44px;padding:0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@media(max-width:600px){.ctl{grid-template-columns:minmax(0,1fr)}.tk{padding:1px 5px;font-size:12px}.tk small{display:none}}
+</style>
+<main class="band" style="padding-top:12px">
+ <div class="in">
+  <div class="wrap">
+   <div class="lane" id="lane"></div>
+  </div>
+  <div class="who" id="who"></div>
+  <div class="ctl" id="ctl"></div>
+  <div class="bar">
+   <button id="undo" type="button">Undo</button>
+   <button id="reset" type="button">Start over</button>
+   <button id="best" type="button">Show the best split</button>
+  </div>
+ </div>
+</main>
+
+<style>
+.fixes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fix{display:block;text-align:left;padding:14px;min-height:auto;border-radius:12px;background:var(--bg);line-height:1.35}
+.fix b{display:block;font-family:Fredoka,sans-serif;font-size:19px;font-weight:600;margin-bottom:4px}
+.fix span{font-size:14px;color:var(--mut);font-weight:600}
+.fix em{display:inline-block;margin-top:8px;font-style:normal;font-size:13px;padding:2px 8px;border-radius:6px;background:var(--tint)}
+.fix[aria-pressed=true]{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 12%,var(--bg))}
+.fix[aria-pressed=true] em{background:var(--grn);color:var(--bg)}
+@media(max-width:760px){.fixes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--tint)">
+ <div class="in">
+  <h2>Pick up to two no cost fixes</h2>
+  <p class="mut">Each one moves work out of the rush instead of adding people. Used: <b id="used">0</b> of 2.</p>
+  <div class="fixes" id="fixes"></div>
+ </div>
+</section>
+
+<style>
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.learn b{display:block;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600;margin-bottom:4px}
+.learn p{font-size:15px}
+footer{border-top:3px solid var(--ink)}
+@media(max-width:760px){.learn{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+ <div class="in">
+  <h2>What the sandwich line is really about</h2>
+  <div class="learn">
+   <div><b>The slowest station sets the pace</b><p>Four people can only go as fast as the busiest one. Everyone else waits, which is paid time that makes nothing. On a factory floor the stations are machines and crews, and the same rule holds.</p></div>
+   <div><b>Rebalancing is free</b><p>Moving tasks between stations costs nothing and gets you about 19% more output here. It is usually the first thing to try, before anyone asks for a bigger budget.</p></div>
+   <div><b>Prep outside the rush</b><p>Slicing vegetables before lunch is the same idea as staging parts before a line changeover. Work done while the line runs is work the line doesn't wait for.</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">Task times are made up for the game, set in a typical range for a counter service sandwich shop. Takt time is the pace demand asks for: 3,600 seconds an hour divided by 120 sandwiches is one every 30 seconds.</p>
+ </div>
+</section>
+<footer class="band">
+ <div class="in"><p style="margin:0"><b>Chinmay Parmar</b> <span class="mut">built this for his Operations Consultant application at Isaac Operations, as a five minute way to show line balancing.</span></p></div>
+</footer>
+
+<script>
+{
+const TAKT=30,N=4;
+const BASE=[
+ {n:"Slice bread",t:8,c:"#e3b26e",k:"#2a1d14"},
+ {n:"Spread sauce",t:10,c:"#d93a24",k:"#fff"},
+ {n:"Add protein",t:14,c:"#8b4a2b",k:"#fff"},
+ {n:"Add cheese",t:6,c:"#f2b417",k:"#2a1d14"},
+ {n:"Add veggies",t:18,c:"#2f8a32",k:"#fff"},
+ {n:"Toast",t:20,c:"#5e3b22",k:"#fff"},
+ {n:"Wrap",t:9,c:"#c9cfd6",k:"#2a1d14"},
+ {n:"Bag and hand off",t:7,c:"#6c7fa6",k:"#fff"}];
+const FIX=[
+ {id:"veg",task:4,to:10,n:"Prep veggies before the rush",d:"Slice and portion vegetables at 10 am so the station only scoops."},
+ {id:"pro",task:2,to:9,n:"Pre-portion the protein",d:"Weigh meat into cups ahead of time instead of on each order."},
+ {id:"tst",task:5,to:14,n:"Preheat and preload the toaster",d:"Run the toaster hot from opening and load the next sub while one is out."}];
+const NAMES=["Ana","Ben","Cleo","Dev"],HATS=["#d93a24","#2f8a32","#f2b417","#6c7fa6"];
+const START=[2,5,6];
+let cuts=START.slice(),fx=[],hist=[];
+const $=id=>document.getElementById(id);
+const times=()=>BASE.map((b,i)=>{const f=FIX.find(x=>x.task===i&&fx.includes(x.id));return f?f.to:b.t});
+const groups=c=>{const e=[0,...c,BASE.length];return [0,1,2,3].map(i=>[e[i],e[i+1]])};
+const loads=(c,t)=>groups(c).map(([a,b])=>t.slice(a,b).reduce((s,x)=>s+x,0));
+const bestCuts=t=>{let bc=null,bm=1e9;for(let a=1;a<6;a++)for(let b=a+1;b<7;b++)for(let c=b+1;c<8;c++){const m=Math.max(...loads([a,b,c],t));if(m<bm){bm=m;bc=[a,b,c]}}return [bc,bm]};
+const startSph=3600/Math.max(...loads(START,BASE.map(b=>b.t)));
+const save=()=>{hist.push({cuts:cuts.slice(),fx:fx.slice()});if(hist.length>60)hist.shift()};
+const head=(h)=>`<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="27" r="13" fill="#e9b98f"/><circle cx="17.5" cy="27" r="1.8" fill="#2a1d14"/><circle cx="26.5" cy="27" r="1.8" fill="#2a1d14"/><path d="M17 32q5 4 10 0" stroke="#2a1d14" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="9" y="11" width="26" height="8" rx="3" fill="${h}"/><rect x="12" y="5" width="20" height="9" rx="4" fill="${h}"/></svg>`;
+
+const render=()=>{
+ const t=times(),L=loads(cuts,t),mx=Math.max(...L),sph=3600/mx,g=groups(cuts),[,bm]=bestCuts(t);
+ const H=Math.max(44,mx+4);
+ $("lane").style.height=`calc(var(--u)*${H} + 12px)`;
+ $("lane").innerHTML=g.map(([a,b],w)=>`<div class="st${L[w]===mx?" bn":""}">${t.slice(a,b).map((x,j)=>{const i=a+j,B=BASE[i];return `<div class="tk${x!==B.t?" fx":""}" style="height:calc(var(--u)*${x} - 3px);background:${B.c};color:${B.k}"><span>${B.n}</span><small>${x}s</small></div>`}).join("")}</div>`).join("")+`<div class="takt" style="bottom:calc(var(--u)*${TAKT})"><span>Takt ${TAKT}s, the lunch rush pace</span></div>`;
+ $("who").innerHTML=L.map((l,w)=>`<div>${head(HATS[w])}<b>${NAMES[w]}</b><span class="num${l>TAKT?" bad":""}">${l}s a sandwich</span><br><span class="num">${l===mx?"bottleneck":"waits "+(mx-l)+"s"}</span></div>`).join("");
+ $("ctl").innerHTML=[0,1,2].map(d=>{const lo=d?cuts[d-1]:0,hi=d<2?cuts[d+1]:BASE.length;const giveR=cuts[d]-1>lo,giveL=cuts[d]+1<hi;return `<div class="dv"><div>${NAMES[d]} and ${NAMES[d+1]}</div><div class="b"><button type="button" data-d="${d}" data-m="-1" ${giveR?"":"disabled"} aria-label="${NAMES[d]} hands last task to ${NAMES[d+1]}">${giveR?BASE[cuts[d]-1].n:"Nothing"} &rarr;</button><button type="button" data-d="${d}" data-m="1" ${giveL?"":"disabled"} aria-label="${NAMES[d+1]} hands first task to ${NAMES[d]}">&larr; ${giveL?BASE[cuts[d]].n:"Nothing"}</button></div></div>`}).join("");
+ $("sph").textContent=Math.floor(sph);
+ const ch=(sph/startSph-1)*100;$("chg").textContent=(ch>=0?"+":"")+Math.round(ch)+"%";
+ $("idle").textContent=Math.round(L.reduce((s,l)=>s+(mx-l),0)/(mx*N)*100)+"%";
+ const m=$("msg");m.className="";
+ if(mx<=TAKT){m.className="win";m.textContent=`Lunch rush covered: ${Math.floor(sph)} sandwiches an hour with the same four people and nothing bought.`+(mx>bm?` There's an even tighter split at ${Math.floor(3600/bm)} an hour if you want it.`:` That's the best split possible with these fixes.`)}
+ else if(!fx.length&&mx===bm)m.textContent=`That's the best split for these tasks: ${Math.floor(sph)} an hour. Still short of 120, so pick a no cost fix below.`;
+ else m.textContent=`${NAMES[L.indexOf(mx)]} is the bottleneck at ${mx}s a sandwich, so the whole line makes ${Math.floor(sph)} an hour. Move work off that station.`;
+ $("fixes").innerHTML=FIX.map(f=>{const on=fx.includes(f.id);return `<button type="button" class="fix" data-f="${f.id}" aria-pressed="${on}" ${!on&&fx.length>=2?"disabled":""}><b>${f.n}</b><span>${f.d}</span><br><em class="num">${BASE[f.task].n}: ${BASE[f.task].t}s to ${f.to}s</em></button>`}).join("");
+ $("used").textContent=fx.length;
+ $("undo").disabled=!hist.length;
+};
+$("ctl").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b||b.disabled)return;save();cuts[+b.dataset.d]+= +b.dataset.m;render()});
+$("fixes").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b||b.disabled)return;save();const id=b.dataset.f;fx=fx.includes(id)?fx.filter(x=>x!==id):[...fx,id];render()});
+$("undo").addEventListener("click",()=>{const h=hist.pop();if(h){cuts=h.cuts;fx=h.fx;render()}});
+$("reset").addEventListener("click",()=>{save();cuts=START.slice();fx=[];render()});
+$("best").addEventListener("click",()=>{save();cuts=bestCuts(times())[0];render()});
+const boot=d=>{if(d&&Array.isArray(d.cuts)&&d.cuts.length===3){cuts=d.cuts;fx=Array.isArray(d.fx)?d.fx:[]}render()};
+try{window.claude?.hot?.snapshot?.(()=>({cuts,fx}))}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
