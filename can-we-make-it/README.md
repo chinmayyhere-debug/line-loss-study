@@ -27,4 +27,4 @@ In this demo, reading the request and writing the reply use simple rules, so it 
 
 ## Author
 
-Chinmay Parmar, built for an Operations Consultant application. All customers, orders and stock figures are made up.
+Chinmay Parmar. All customers, orders and stock figures are made up.
